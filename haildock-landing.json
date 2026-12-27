@@ -1,0 +1,25 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "kubernetes": {
+    "managerFilePatterns": ["/^app\\/deployment\\.yaml$/"]
+  },
+  "packageRules": [
+    {
+      "description": "Propose a reviewed website deployment when CI publishes a new image",
+      "matchManagers": ["kubernetes"],
+      "matchDatasources": ["docker"],
+      "matchPackageNames": [
+        "gitea.homelab.irahulgulati.com/homelab/haildock-landing"
+      ],
+      "matchFileNames": ["app/deployment.yaml"],
+      "versioning": "semver",
+      "pinDigests": true,
+      "automerge": false,
+      "platformAutomerge": false,
+      "prCreation": "immediate",
+      "prBodyNotes": [
+        "This PR updates the container image used by [Haildock Landing](https://gitea.homelab.irahulgulati.com/homelab/haildock-landing) to a published release and pins its exact image digest. Review the release before merging. Once merged, Argo CD will roll out this version of the website."
+      ]
+    }
+  ]
+}
