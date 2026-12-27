@@ -18,7 +18,7 @@
       "platformAutomerge": false,
       "prCreation": "immediate",
       "prBodyNotes": [
-        "CI has already published this website image. Review and merge this PR to let Argo CD deploy it; publishing alone does not change the running website."
+        "This PR updates the container image used by [Haildock Landing](https://gitea.homelab.irahulgulati.com/homelab/haildock-landing) to a published release and pins its exact image digest. Review the release before merging. Once merged, Argo CD will roll out this version of the website."
       ]
     }
   ]
