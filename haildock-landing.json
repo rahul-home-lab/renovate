@@ -1,0 +1,24 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "kubernetes": {
+    "managerFilePatterns": ["/^app\\/deployment\\.yaml$/"]
+  },
+  "packageRules": [
+    {
+      "description": "Propose a reviewed website deployment when CI publishes a new image",
+      "matchManagers": ["kubernetes"],
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["gitea.homelab.irahulgulati.com/homelab/haildock-landing"],
+      "matchFileNames": ["app/deployment.yaml"],
+      "versioning": "semver",
+      "allowedVersions": "/^0\\.0\\.[0-9]+$/",
+      "pinDigests": true,
+      "automerge": false,
+      "platformAutomerge": false,
+      "prCreation": "immediate",
+      "prBodyNotes": [
+        "CI has already published this website image. Review and merge this PR to let Argo CD deploy it; publishing alone does not change the running website."
+      ]
+    }
+  ]
+}
