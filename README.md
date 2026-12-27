@@ -7,7 +7,7 @@ This repository contains the deployment and shared configuration for the homelab
 The shared configuration in `haildock-landing.json` lets the bot propose website releases in the [Haildock Landing repository](https://gitea.homelab.irahulgulati.com/homelab/haildock-landing).
 
 ```text
-Release tag v1.0.1 publishes image 1.0.1
+Manually publish image 1.0.1 from Actions
               ↓
 Renovate opens an image-update PR
               ↓
@@ -18,7 +18,7 @@ Argo CD deploys the selected image
 
 Renovate reads the image from `app/deployment.yaml` in the landing repository. It checks the Gitea registry for newer semantic versions, such as `1.0.1` or `1.1.0`, and opens a PR updating the image version and digest. The digest identifies the exact image contents Kubernetes will run.
 
-These PRs require manual merging. Once an update is merged, Argo CD picks it up from `master/app/`. Publishing an image alone leaves the deployed version unchanged. Haildock Landing publishes images for release tags such as `v1.0.1`. Merging an image-update PR does not publish another release.
+These PRs require manual merging. Once an update is merged, Argo CD picks it up from `master/app/`. Publishing an image alone leaves the deployed version unchanged. To publish, open Haildock Landing’s Actions page, select Publish, choose Run workflow on master, and enter a semantic version such as `1.0.1`. Merging an image-update PR does not publish another release.
 
 ## Enable the shared configuration
 
