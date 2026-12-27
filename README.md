@@ -1,10 +1,28 @@
-# Central Renovate configuration
+# Renovate
 
-This repository runs the existing hourly Renovate bot through `app/`. Its platform settings and credentials remain in the `renovate-config` Secret, supplied by External Secrets. Changes to this repository do not need a new bot or scheduler.
+This repository contains the deployment and shared configuration for the homelab Renovate bot. The bot runs hourly using the CronJob in `app/`. External Secrets supplies its platform settings and credentials through the `renovate-config` Secret.
 
-## Haildock website image updates
+## Haildock website releases
 
-`haildock-landing.json` is a shared preset for the landing repository. Its `renovate.json` enables it with:
+The shared configuration in `haildock-landing.json` lets the bot propose website releases in `homelab/haildock-landing`.
+
+```text
+Website CI publishes an image
+              ↓
+Renovate opens an image-update PR
+              ↓
+You review and merge the PR
+              ↓
+Argo CD deploys the selected image
+```
+
+Renovate reads the image from `app/deployment.yaml` in the landing repository. It checks the Gitea registry for newer `0.0.<run-ID>` versions, such as `0.0.1234`, and opens a PR updating the image version and digest. The digest identifies the exact image contents Kubernetes will run.
+
+These PRs require manual merging. Once an update is merged, Argo CD picks it up from `master/app/`. Publishing an image alone leaves the deployed version unchanged. The landing CI skips publication for image-only changes, preventing a merged image update from producing another release.
+
+## Enable the shared configuration
+
+Merge `haildock-landing.json` into this repository's `master` branch, then add this reference to the landing repository's `renovate.json`:
 
 ```json
 {
@@ -13,28 +31,17 @@ This repository runs the existing hourly Renovate bot through `app/`. Its platfo
 }
 ```
 
-The preset tells the existing bot to read the image in `app/deployment.yaml`. It monitors only `gitea.homelab.irahulgulati.com/homelab/haildock-landing`, accepts published versions named `0.0.<Actions-run-ID>`, and pins the selected image digest. The run ID gives each CI publication an increasing version that Renovate can compare without custom scripts or tag-parsing rules. `0.0.0` is a bootstrap placeholder, not an image to deploy.
+The existing bot must be able to read both Git repositories and the private image package at `gitea.homelab.irahulgulati.com/homelab/haildock-landing`. Configure registry access through the existing Vault-backed bot configuration. If a host rule is needed, scope it to host type `docker` and host `gitea.homelab.irahulgulati.com`, using a package-read credential.
 
-When website code passes CI on `master`, CI publishes a versioned image. On its next scheduled run, Renovate proposes a PR to update the image tag and digest. Automatic merging is disabled for this image: a person reviews and merges the PR. Argo CD watches `master/app/` and deploys that reviewed version. The CI workflow excludes image-only changes from publication, so merging the update does not create another image and an endless PR loop.
+For the first deployment, publish an image and merge Renovate's image-update PR before registering the Argo Application. The initial `0.0.0` value in the Deployment is a placeholder and cannot run.
 
-The preset does not change update settings for other repositories or for the landing site's npm dependencies. No deployment branch or CI Git-write token is needed.
+## Check the configuration
 
-## Before enabling updates
-
-1. Merge the central preset before the landing repository starts extending it, so the bot can resolve the reference.
-2. Keep the existing Renovate bot's access to both private Git repositories. The preset lives in `homelab/renovate`; the update target is `homelab/haildock-landing`.
-3. Ensure the bot can read packages in the private Gitea registry. Git repository access and registry package access are separate. If a registry host rule is not already configured, add one through the existing Vault-backed bot configuration, scoped to host type `docker` and host `gitea.homelab.irahulgulati.com`, with a read-only package credential. Keep credential values out of Git.
-4. Publish the first image and let Renovate open its initial image update PR. Merge it before registering Argo, because the bootstrap `0.0.0` tag intentionally does not exist.
-
-The live legacy cluster and its secret configuration are not required to validate this preset locally. Registry credentials must be verified in the bot's deployment environment before its first authenticated lookup.
-
-## Validation and troubleshooting
-
-Use the config validator from the Renovate version deployed by `app/3-cronjob.yaml`:
+Use the Renovate version configured in `app/3-cronjob.yaml`. The current validation command is:
 
 ```sh
 docker run --rm -v "$PWD:/work:ro" --entrypoint renovate-config-validator \
   renovate/renovate:41.135 /work/haildock-landing.json
 ```
 
-If no update PR appears, check the scheduled Renovate job's logs for preset resolution, the `kubernetes` manager reading `app/deployment.yaml`, and Docker registry authentication. The image rule explicitly disables automatic merging even if the bot normally merges other dependencies.
+If an expected image-update PR does not appear, check the scheduled bot's logs for the shared configuration loading, detection of `app/deployment.yaml`, and access to the private registry.
