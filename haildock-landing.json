@@ -8,10 +8,11 @@
       "description": "Propose a reviewed website deployment when CI publishes a new image",
       "matchManagers": ["kubernetes"],
       "matchDatasources": ["docker"],
-      "matchPackageNames": ["gitea.homelab.irahulgulati.com/homelab/haildock-landing"],
+      "matchPackageNames": [
+        "gitea.homelab.irahulgulati.com/homelab/haildock-landing"
+      ],
       "matchFileNames": ["app/deployment.yaml"],
       "versioning": "semver",
-      "allowedVersions": "/^0\\.0\\.[0-9]+$/",
       "pinDigests": true,
       "automerge": false,
       "platformAutomerge": false,
